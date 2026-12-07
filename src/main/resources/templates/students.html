@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Student Details - Rani Anna Government College for Women, Tirunelveli</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-students">
+<div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+
+<main class="container page-content">
+	<section class="page-header">
+		<div>
+			<span class="eyebrow">Academic Records</span>
+			<h1>Student Details</h1>
+			<p class="subtitle">
+				Showing <strong th:text="${#lists.size(students)}">30</strong> student record(s)
+				<span th:if="${!#strings.isEmpty(selectedDepartment)}">
+					in <strong th:text="${selectedDepartment}">CS</strong>
+				</span>
+			</p>
+		</div>
+		<div class="filter-bar" aria-label="Filter by Department">
+			<a class="filter-pill"
+			   th:href="@{/student-details}"
+			   th:classappend="${#strings.isEmpty(selectedDepartment)} ? 'active' : ''">All Departments</a>
+			<a class="filter-pill"
+			   th:each="dept : ${departments}"
+			   th:href="@{/student-details(department=${dept.departmentCode})}"
+			   th:text="${dept.departmentName}"
+			   th:classappend="${#strings.equalsIgnoreCase(selectedDepartment, dept.departmentCode) or #strings.equalsIgnoreCase(selectedDepartment, dept.departmentName)} ? 'active' : ''">
+				Department
+			</a>
+		</div>
+	</section>
+
+	<section class="card">
+		<div class="table-wrapper">
+			<table>
+				<thead>
+				<tr>
+					<th>#</th>
+					<th>Roll Number</th>
+					<th>Student Name</th>
+					<th>Department</th>
+					<th>Email</th>
+					<th>Batch</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr th:if="${#lists.isEmpty(students)}">
+					<td colspan="6" class="empty-state">No students found for the selected department.</td>
+				</tr>
+				<tr th:each="student, iterStat : ${students}">
+					<td th:text="${iterStat.count}">1</td>
+					<td><code th:text="${student.rollNumber}">CS2026001</code></td>
+					<td class="student-name" th:text="${student.firstName + ' ' + student.lastName}">Aravindhan Baskaran</td>
+					<td>
+						<span class="badge" th:text="${student.departmentCode}">CS</span>
+						<span th:text="${student.departmentName}">Computer Science</span>
+					</td>
+					<td th:text="${student.email}">aravindhan.b@student.college.edu</td>
+					<td th:text="${student.enrollmentYear}">2026</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</main>
+</body>
+</html>

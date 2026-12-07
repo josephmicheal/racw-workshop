@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="navbar" th:fragment="navbar(activePage)">
+	<div class="container navbar-inner">
+		<a class="brand" th:href="@{/}">
+			<img class="brand-logo" th:src="@{/images/logo.png}" alt="Rani Anna Government College for Women Logo">
+			<span class="brand-text">
+				<strong>Rani Anna Government College for Women</strong>
+				<small>Tirunelveli, Tamil Nadu</small>
+			</span>
+		</a>
+		<nav class="nav-links" aria-label="Main Navigation">
+			<a th:href="@{/}"
+			   th:classappend="${activePage == 'dashboard'} ? 'active' : ''">Dashboard</a>
+			<a th:href="@{/student-details}"
+			   th:classappend="${activePage == 'students'} ? 'active' : ''">Student Details</a>
+			<a th:href="@{/admin}"
+			   th:classappend="${activePage == 'admin'} ? 'active' : ''">Admin</a>
+			<a th:href="@{/principal-chat}"
+			   th:classappend="${activePage == 'chat'} ? 'active' : ''">Principal Chat</a>
+		</nav>
+	</div>
+</header>
+</body>
+</html>

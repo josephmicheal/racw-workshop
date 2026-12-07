@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard - Rani Anna Government College for Women, Tirunelveli</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-dashboard">
+<div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+
+<main class="container page-content">
+	<section class="hero-card">
+		<div class="hero-text">
+			<span class="eyebrow">College Portal</span>
+			<h1>Rani Anna Government College for Women, Tirunelveli</h1>
+			<p>
+				A premier women's higher education institution in Tirunelveli dedicated to academic excellence
+				in science, mathematics, and computing, empowering students with foundational knowledge and
+				research skills.
+			</p>
+		</div>
+		<div class="hero-action">
+			<a class="btn-primary" th:href="@{/student-details}">View Student Details</a>
+		</div>
+	</section>
+
+	<section class="stats-grid" aria-label="College Statistics">
+		<article class="stat-card">
+			<span class="stat-label">Departments</span>
+			<strong class="stat-value" th:text="${departmentCount}">3</strong>
+			<span class="stat-note">Active academic streams</span>
+		</article>
+		<article class="stat-card">
+			<span class="stat-label">Teaching Staff</span>
+			<strong class="stat-value" th:text="${staffCount}">15</strong>
+			<span class="stat-note">Dedicated faculty members</span>
+		</article>
+		<article class="stat-card">
+			<span class="stat-label">Enrolled Students</span>
+			<strong class="stat-value" th:text="${studentCount}">30</strong>
+			<span class="stat-note">Across all departments</span>
+		</article>
+	</section>
+
+	<section class="grid-two">
+		<article class="card">
+			<div class="card-header">
+				<h2>General College Details</h2>
+			</div>
+			<dl class="details-list">
+				<div class="detail-row">
+					<dt>Institution Name</dt>
+					<dd>Rani Anna Government College for Women</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Location</dt>
+					<dd>Gandhi Nagar, Tirunelveli, Tamil Nadu</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Institution Type</dt>
+					<dd>Government Arts &amp; Science College</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Academic Focus</dt>
+					<dd>Computer Science, Mathematics, and Chemistry</dd>
+				</div>
+				<div class="detail-row">
+					<dt>Current Academic Batch</dt>
+					<dd>2026</dd>
+				</div>
+			</dl>
+		</article>
+
+		<article class="card">
+			<div class="card-header">
+				<h2>Department Overview</h2>
+				<a class="link-subtle" th:href="@{/student-details}">All Students &rarr;</a>
+			</div>
+			<div class="table-wrapper">
+				<table>
+					<thead>
+					<tr>
+						<th>Code</th>
+						<th>Department</th>
+						<th>Staff</th>
+						<th>Students</th>
+						<th>Directory</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="dept : ${departments}">
+						<td><span class="badge" th:text="${dept.departmentCode}">CS</span></td>
+						<td th:text="${dept.departmentName}">Computer Science</td>
+						<td th:text="${dept.staffCount}">5</td>
+						<td th:text="${dept.studentCount}">10</td>
+						<td>
+							<a class="link-action"
+							   th:href="@{/student-details(department=${dept.departmentCode})}">View</a>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</article>
+	</section>
+</main>
+</body>
+</html>

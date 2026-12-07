@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Admin - Rani Anna Government College for Women, Tirunelveli</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-admin">
+<div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+
+<main class="container page-content">
+	<section class="page-header">
+		<div>
+			<span class="eyebrow">Administration</span>
+			<h1>Manage College Records</h1>
+			<p class="subtitle">Add or update students, staff members, and academic departments.</p>
+		</div>
+		<div class="tab-bar" role="tablist" aria-label="Admin Management Sections">
+			<button type="button" class="tab-btn active" data-tab="students">Students</button>
+			<button type="button" class="tab-btn" data-tab="staff">Staff</button>
+			<button type="button" class="tab-btn" data-tab="departments">Departments</button>
+		</div>
+	</section>
+
+	<div id="status-banner" class="alert hidden" role="status" aria-live="polite"></div>
+
+	<!-- Students Panel -->
+	<section id="panel-students" class="tab-panel active">
+		<div class="admin-layout">
+			<article class="card">
+				<div class="card-header">
+					<h2 id="student-form-title">Add Student</h2>
+					<button type="button" id="student-reset-btn" class="btn-secondary hidden">Cancel Edit</button>
+				</div>
+				<form id="student-form" class="admin-form">
+					<input type="hidden" id="student-id">
+					<div class="form-group">
+						<label for="student-roll">Roll Number</label>
+						<input type="text" id="student-roll" placeholder="e.g. CS2026011" required>
+					</div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="student-first">First Name</label>
+							<input type="text" id="student-first" placeholder="e.g. Tamilselvan" required>
+						</div>
+						<div class="form-group">
+							<label for="student-last">Last Name</label>
+							<input type="text" id="student-last" placeholder="e.g. Murugan" required>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="student-email">Email</label>
+						<input type="email" id="student-email" placeholder="name@student.college.edu" required>
+					</div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="student-year">Enrollment Year</label>
+							<input type="number" id="student-year" min="1950" max="2100" value="2026" required>
+						</div>
+						<div class="form-group">
+							<label for="student-dept">Department</label>
+							<select id="student-dept" required>
+								<option th:each="dept : ${departments}"
+								        th:value="${dept.departmentId}"
+								        th:text="${dept.departmentName + ' (' + dept.departmentCode + ')'}">Department</option>
+							</select>
+						</div>
+					</div>
+					<button type="submit" id="student-submit-btn" class="btn-primary">Add Student</button>
+				</form>
+			</article>
+
+			<article class="card">
+				<div class="card-header">
+					<h2>Students (<span id="student-count" th:text="${#lists.size(students)}">30</span>)</h2>
+				</div>
+				<div class="table-wrapper">
+					<table>
+						<thead>
+						<tr>
+							<th>Roll No</th>
+							<th>Name</th>
+							<th>Department</th>
+							<th>Email</th>
+							<th>Year</th>
+							<th>Action</th>
+						</tr>
+						</thead>
+						<tbody id="students-tbody">
+						<tr th:each="s : ${students}">
+							<td><code th:text="${s.rollNumber}">CS2026001</code></td>
+							<td class="student-name" th:text="${s.firstName + ' ' + s.lastName}">Aravindhan Baskaran</td>
+							<td><span class="badge" th:text="${s.departmentCode}">CS</span><span th:text="${s.departmentName}">Computer Science</span></td>
+							<td th:text="${s.email}">email</td>
+							<td th:text="${s.enrollmentYear}">2026</td>
+							<td>
+								<button type="button" class="btn-edit"
+								        data-entity="student"
+								        th:attr="data-id=${s.studentId},data-roll=${s.rollNumber},data-first=${s.firstName},data-last=${s.lastName},data-email=${s.email},data-year=${s.enrollmentYear},data-dept=${s.departmentId}">
+									Edit
+								</button>
+							</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</article>
+		</div>
+	</section>
+
+	<!-- Staff Panel -->
+	<section id="panel-staff" class="tab-panel">
+		<div class="admin-layout">
+			<article class="card">
+				<div class="card-header">
+					<h2 id="staff-form-title">Add Staff</h2>
+					<button type="button" id="staff-reset-btn" class="btn-secondary hidden">Cancel Edit</button>
+				</div>
+				<form id="staff-form" class="admin-form">
+					<input type="hidden" id="staff-id">
+					<div class="form-group">
+						<label for="staff-code">Staff Code</label>
+						<input type="text" id="staff-code" placeholder="e.g. STFCS06" required>
+					</div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="staff-first">First Name</label>
+							<input type="text" id="staff-first" placeholder="e.g. Valliammai" required>
+						</div>
+						<div class="form-group">
+							<label for="staff-last">Last Name</label>
+							<input type="text" id="staff-last" placeholder="e.g. Sundaram" required>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="staff-designation">Designation</label>
+						<input type="text" id="staff-designation" placeholder="e.g. Assistant Professor" required>
+					</div>
+					<div class="form-group">
+						<label for="staff-email">Email</label>
+						<input type="email" id="staff-email" placeholder="name@college.edu" required>
+					</div>
+					<div class="form-group">
+						<label for="staff-dept">Department</label>
+						<select id="staff-dept" required>
+							<option th:each="dept : ${departments}"
+							        th:value="${dept.departmentId}"
+							        th:text="${dept.departmentName + ' (' + dept.departmentCode + ')'}">Department</option>
+						</select>
+					</div>
+					<button type="submit" id="staff-submit-btn" class="btn-primary">Add Staff</button>
+				</form>
+			</article>
+
+			<article class="card">
+				<div class="card-header">
+					<h2>Staff (<span id="staff-count" th:text="${#lists.size(staffList)}">15</span>)</h2>
+				</div>
+				<div class="table-wrapper">
+					<table>
+						<thead>
+						<tr>
+							<th>Code</th>
+							<th>Name</th>
+							<th>Designation</th>
+							<th>Department</th>
+							<th>Email</th>
+							<th>Action</th>
+						</tr>
+						</thead>
+						<tbody id="staff-tbody">
+						<tr th:each="st : ${staffList}">
+							<td><code th:text="${st.staffCode}">STFCS01</code></td>
+							<td class="student-name" th:text="${st.firstName + ' ' + st.lastName}">Subramanian Natarajan</td>
+							<td th:text="${st.designation}">Professor</td>
+							<td><span class="badge" th:text="${st.departmentCode}">CS</span><span th:text="${st.departmentName}">Computer Science</span></td>
+							<td th:text="${st.email}">email</td>
+							<td>
+								<button type="button" class="btn-edit"
+								        data-entity="staff"
+								        th:attr="data-id=${st.staffId},data-code=${st.staffCode},data-first=${st.firstName},data-last=${st.lastName},data-designation=${st.designation},data-email=${st.email},data-dept=${st.departmentId}">
+									Edit
+								</button>
+							</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</article>
+		</div>
+	</section>
+
+	<!-- Departments Panel -->
+	<section id="panel-departments" class="tab-panel">
+		<div class="admin-layout">
+			<article class="card">
+				<div class="card-header">
+					<h2 id="dept-form-title">Add Department</h2>
+					<button type="button" id="dept-reset-btn" class="btn-secondary hidden">Cancel Edit</button>
+				</div>
+				<form id="dept-form" class="admin-form">
+					<input type="hidden" id="dept-id">
+					<div class="form-group">
+						<label for="dept-code">Department Code</label>
+						<input type="text" id="dept-code" maxlength="10" placeholder="e.g. PHY" required>
+					</div>
+					<div class="form-group">
+						<label for="dept-name">Department Name</label>
+						<input type="text" id="dept-name" maxlength="100" placeholder="e.g. Physics" required>
+					</div>
+					<button type="submit" id="dept-submit-btn" class="btn-primary">Add Department</button>
+				</form>
+			</article>
+
+			<article class="card">
+				<div class="card-header">
+					<h2>Departments (<span id="dept-count" th:text="${#lists.size(departments)}">3</span>)</h2>
+				</div>
+				<div class="table-wrapper">
+					<table>
+						<thead>
+						<tr>
+							<th>ID</th>
+							<th>Code</th>
+							<th>Department Name</th>
+							<th>Action</th>
+						</tr>
+						</thead>
+						<tbody id="dept-tbody">
+						<tr th:each="d : ${departments}">
+							<td th:text="${d.departmentId}">1</td>
+							<td><span class="badge" th:text="${d.departmentCode}">CS</span></td>
+							<td class="student-name" th:text="${d.departmentName}">Computer Science</td>
+							<td>
+								<button type="button" class="btn-edit"
+								        data-entity="department"
+								        th:attr="data-id=${d.departmentId},data-code=${d.departmentCode},data-name=${d.departmentName}">
+									Edit
+								</button>
+							</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</article>
+		</div>
+	</section>
+</main>
+
+<script>
+(() => {
+	const banner = document.getElementById("status-banner");
+	const tabButtons = document.querySelectorAll(".tab-btn");
+	const tabPanels = document.querySelectorAll(".tab-panel");
+
+	function showStatus(message, isError = false) {
+		banner.textContent = message;
+		banner.className = "alert " + (isError ? "alert-error" : "alert-success");
+	}
+
+	function activateTab(tabName) {
+		tabButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+		tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === "panel-" + tabName));
+	}
+
+	tabButtons.forEach((btn) => {
+		btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+	});
+
+	async function apiRequest(url, method, body) {
+		const options = { method, headers: { "Content-Type": "application/json" } };
+		if (body !== undefined) {
+			options.body = JSON.stringify(body);
+		}
+		const response = await fetch(url, options);
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			throw new Error(data.message || "Request failed with status " + response.status);
+		}
+		return data;
+	}
+
+	function createCell(text, className) {
+		const td = document.createElement("td");
+		if (className) td.className = className;
+		td.textContent = text;
+		return td;
+	}
+
+	function createCodeCell(codeText) {
+		const td = document.createElement("td");
+		const code = document.createElement("code");
+		code.textContent = codeText;
+		td.appendChild(code);
+		return td;
+	}
+
+	function createDeptBadgeCell(code, name) {
+		const td = document.createElement("td");
+		const badge = document.createElement("span");
+		badge.className = "badge";
+		badge.textContent = code;
+		const span = document.createElement("span");
+		span.textContent = name;
+		td.append(badge, span);
+		return td;
+	}
+
+	function createEditButton(entity, attrs) {
+		const td = document.createElement("td");
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.className = "btn-edit";
+		btn.textContent = "Edit";
+		btn.dataset.entity = entity;
+		Object.entries(attrs).forEach(([k, v]) => {
+			btn.dataset[k] = String(v);
+		});
+		td.appendChild(btn);
+		return td;
+	}
+
+	function resetStudentForm() {
+		document.getElementById("student-id").value = "";
+		document.getElementById("student-form").reset();
+		document.getElementById("student-year").value = "2026";
+		document.getElementById("student-form-title").textContent = "Add Student";
+		document.getElementById("student-submit-btn").textContent = "Add Student";
+		document.getElementById("student-reset-btn").classList.add("hidden");
+	}
+
+	function resetStaffForm() {
+		document.getElementById("staff-id").value = "";
+		document.getElementById("staff-form").reset();
+		document.getElementById("staff-form-title").textContent = "Add Staff";
+		document.getElementById("staff-submit-btn").textContent = "Add Staff";
+		document.getElementById("staff-reset-btn").classList.add("hidden");
+	}
+
+	function resetDeptForm() {
+		document.getElementById("dept-id").value = "";
+		document.getElementById("dept-form").reset();
+		document.getElementById("dept-form-title").textContent = "Add Department";
+		document.getElementById("dept-submit-btn").textContent = "Add Department";
+		document.getElementById("dept-reset-btn").classList.add("hidden");
+	}
+
+	document.getElementById("student-reset-btn").addEventListener("click", resetStudentForm);
+	document.getElementById("staff-reset-btn").addEventListener("click", resetStaffForm);
+	document.getElementById("dept-reset-btn").addEventListener("click", resetDeptForm);
+
+	async function refreshDepartments() {
+		const departments = await apiRequest("/departments", "GET");
+		document.getElementById("dept-count").textContent = String(departments.length);
+
+		const tbody = document.getElementById("dept-tbody");
+		tbody.replaceChildren();
+		departments.forEach((d) => {
+			const tr = document.createElement("tr");
+			tr.appendChild(createCell(String(d.departmentId)));
+			const codeTd = document.createElement("td");
+			const badge = document.createElement("span");
+			badge.className = "badge";
+			badge.textContent = d.departmentCode;
+			codeTd.appendChild(badge);
+			tr.appendChild(codeTd);
+			tr.appendChild(createCell(d.departmentName, "student-name"));
+			tr.appendChild(createEditButton("department", {
+				id: d.departmentId,
+				code: d.departmentCode,
+				name: d.departmentName
+			}));
+			tbody.appendChild(tr);
+		});
+
+		["student-dept", "staff-dept"].forEach((selectId) => {
+			const select = document.getElementById(selectId);
+			const previous = select.value;
+			select.replaceChildren();
+			departments.forEach((d) => {
+				const opt = document.createElement("option");
+				opt.value = String(d.departmentId);
+				opt.textContent = d.departmentName + " (" + d.departmentCode + ")";
+				select.appendChild(opt);
+			});
+			if (previous && Array.from(select.options).some((o) => o.value === previous)) {
+				select.value = previous;
+			}
+		});
+	}
+
+	async function refreshStudents() {
+		const students = await apiRequest("/students", "GET");
+		document.getElementById("student-count").textContent = String(students.length);
+
+		const tbody = document.getElementById("students-tbody");
+		tbody.replaceChildren();
+		students.forEach((s) => {
+			const tr = document.createElement("tr");
+			tr.appendChild(createCodeCell(s.rollNumber));
+			tr.appendChild(createCell(s.firstName + " " + s.lastName, "student-name"));
+			tr.appendChild(createDeptBadgeCell(s.departmentCode, s.departmentName));
+			tr.appendChild(createCell(s.email));
+			tr.appendChild(createCell(String(s.enrollmentYear)));
+			tr.appendChild(createEditButton("student", {
+				id: s.studentId,
+				roll: s.rollNumber,
+				first: s.firstName,
+				last: s.lastName,
+				email: s.email,
+				year: s.enrollmentYear,
+				dept: s.departmentId
+			}));
+			tbody.appendChild(tr);
+		});
+	}
+
+	async function refreshStaff() {
+		const staffList = await apiRequest("/staff", "GET");
+		document.getElementById("staff-count").textContent = String(staffList.length);
+
+		const tbody = document.getElementById("staff-tbody");
+		tbody.replaceChildren();
+		staffList.forEach((st) => {
+			const tr = document.createElement("tr");
+			tr.appendChild(createCodeCell(st.staffCode));
+			tr.appendChild(createCell(st.firstName + " " + st.lastName, "student-name"));
+			tr.appendChild(createCell(st.designation));
+			tr.appendChild(createDeptBadgeCell(st.departmentCode, st.departmentName));
+			tr.appendChild(createCell(st.email));
+			tr.appendChild(createEditButton("staff", {
+				id: st.staffId,
+				code: st.staffCode,
+				first: st.firstName,
+				last: st.lastName,
+				designation: st.designation,
+				email: st.email,
+				dept: st.departmentId
+			}));
+			tbody.appendChild(tr);
+		});
+	}
+
+	document.addEventListener("click", (event) => {
+		const btn = event.target.closest(".btn-edit");
+		if (!btn) return;
+		const d = btn.dataset;
+		if (d.entity === "student") {
+			activateTab("students");
+			document.getElementById("student-id").value = d.id;
+			document.getElementById("student-roll").value = d.roll;
+			document.getElementById("student-first").value = d.first;
+			document.getElementById("student-last").value = d.last;
+			document.getElementById("student-email").value = d.email;
+			document.getElementById("student-year").value = d.year;
+			document.getElementById("student-dept").value = d.dept;
+			document.getElementById("student-form-title").textContent = "Update Student";
+			document.getElementById("student-submit-btn").textContent = "Update Student";
+			document.getElementById("student-reset-btn").classList.remove("hidden");
+		} else if (d.entity === "staff") {
+			activateTab("staff");
+			document.getElementById("staff-id").value = d.id;
+			document.getElementById("staff-code").value = d.code;
+			document.getElementById("staff-first").value = d.first;
+			document.getElementById("staff-last").value = d.last;
+			document.getElementById("staff-designation").value = d.designation;
+			document.getElementById("staff-email").value = d.email;
+			document.getElementById("staff-dept").value = d.dept;
+			document.getElementById("staff-form-title").textContent = "Update Staff";
+			document.getElementById("staff-submit-btn").textContent = "Update Staff";
+			document.getElementById("staff-reset-btn").classList.remove("hidden");
+		} else if (d.entity === "department") {
+			activateTab("departments");
+			document.getElementById("dept-id").value = d.id;
+			document.getElementById("dept-code").value = d.code;
+			document.getElementById("dept-name").value = d.name;
+			document.getElementById("dept-form-title").textContent = "Update Department";
+			document.getElementById("dept-submit-btn").textContent = "Update Department";
+			document.getElementById("dept-reset-btn").classList.remove("hidden");
+		}
+	});
+
+	document.getElementById("student-form").addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const id = document.getElementById("student-id").value;
+		const payload = {
+			rollNumber: document.getElementById("student-roll").value,
+			firstName: document.getElementById("student-first").value,
+			lastName: document.getElementById("student-last").value,
+			email: document.getElementById("student-email").value,
+			enrollmentYear: Number(document.getElementById("student-year").value),
+			departmentId: Number(document.getElementById("student-dept").value)
+		};
+		try {
+			const saved = await apiRequest(id ? "/students/" + id : "/students", id ? "PUT" : "POST", payload);
+			await refreshStudents();
+			resetStudentForm();
+			showStatus((id ? "Updated" : "Added") + " student: " + saved.firstName + " " + saved.lastName + " (" + saved.rollNumber + ")");
+		} catch (err) {
+			showStatus(err.message, true);
+		}
+	});
+
+	document.getElementById("staff-form").addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const id = document.getElementById("staff-id").value;
+		const payload = {
+			staffCode: document.getElementById("staff-code").value,
+			firstName: document.getElementById("staff-first").value,
+			lastName: document.getElementById("staff-last").value,
+			designation: document.getElementById("staff-designation").value,
+			email: document.getElementById("staff-email").value,
+			departmentId: Number(document.getElementById("staff-dept").value)
+		};
+		try {
+			const saved = await apiRequest(id ? "/staff/" + id : "/staff", id ? "PUT" : "POST", payload);
+			await refreshStaff();
+			resetStaffForm();
+			showStatus((id ? "Updated" : "Added") + " staff: " + saved.firstName + " " + saved.lastName + " (" + saved.staffCode + ")");
+		} catch (err) {
+			showStatus(err.message, true);
+		}
+	});
+
+	document.getElementById("dept-form").addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const id = document.getElementById("dept-id").value;
+		const payload = {
+			departmentCode: document.getElementById("dept-code").value,
+			departmentName: document.getElementById("dept-name").value
+		};
+		try {
+			const saved = await apiRequest(id ? "/departments/" + id : "/departments", id ? "PUT" : "POST", payload);
+			await Promise.all([refreshDepartments(), refreshStudents(), refreshStaff()]);
+			resetDeptForm();
+			showStatus((id ? "Updated" : "Added") + " department: " + saved.departmentName + " (" + saved.departmentCode + ")");
+		} catch (err) {
+			showStatus(err.message, true);
+		}
+	});
+})();
+</script>
+</body>
+</html>

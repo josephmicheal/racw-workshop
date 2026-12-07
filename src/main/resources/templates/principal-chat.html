@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Principal Chat - Rani Anna Government College for Women, Tirunelveli</title>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-chat">
+<div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+
+<main class="container page-content">
+	<section class="page-header">
+		<div>
+			<span class="eyebrow">Principal's Desk</span>
+			<h1>College Assistant Chat</h1>
+			<p class="subtitle">Ask questions about students, staff, departments, and college statistics using your local LLM.</p>
+		</div>
+		<div class="llm-controls">
+			<span id="llm-status-badge" class="llm-badge llm-checking">Checking local LLM...</span>
+			<select id="llm-model-select" aria-label="Select Local LLM Model" class="model-select">
+				<option value="">Default model</option>
+			</select>
+			<button type="button" id="clear-chat-btn" class="btn-secondary">Clear Chat</button>
+		</div>
+	</section>
+
+	<section class="card chat-card">
+		<div class="quick-prompts" aria-label="Suggested Questions">
+			<button type="button" class="prompt-chip">Give me an overview of all departments, staff, and student counts.</button>
+			<button type="button" class="prompt-chip">List all staff members in Computer Science.</button>
+			<button type="button" class="prompt-chip">Who are the students in the Maths department?</button>
+			<button type="button" class="prompt-chip">Find student Aravindhan's roll number and email.</button>
+		</div>
+
+		<div id="chat-messages" class="chat-messages" aria-live="polite">
+			<div class="chat-bubble chat-assistant">
+				<div class="chat-role">College Assistant</div>
+				<div class="chat-text">Vanakkam, Principal. Ask me anything about Rani Anna Government College for Women — students, staff, departments, emails, or roll numbers.</div>
+			</div>
+		</div>
+
+		<form id="chat-form" class="chat-form">
+			<input type="text"
+			       id="chat-input"
+			       placeholder="Ask about students, staff, departments..."
+			       autocomplete="off"
+			       required>
+			<button type="submit" id="chat-send-btn" class="btn-primary">Ask</button>
+		</form>
+	</section>
+</main>
+
+<script>
+(() => {
+	const messagesEl = document.getElementById("chat-messages");
+	const form = document.getElementById("chat-form");
+	const input = document.getElementById("chat-input");
+	const sendBtn = document.getElementById("chat-send-btn");
+	const clearBtn = document.getElementById("clear-chat-btn");
+	const statusBadge = document.getElementById("llm-status-badge");
+	const modelSelect = document.getElementById("llm-model-select");
+	const history = [];
+
+	function appendBubble(role, text, isThinking = false) {
+		const wrapper = document.createElement("div");
+		wrapper.className = "chat-bubble " + (role === "user" ? "chat-user" : "chat-assistant") + (isThinking ? " chat-thinking" : "");
+
+		const roleLabel = document.createElement("div");
+		roleLabel.className = "chat-role";
+		roleLabel.textContent = role === "user" ? "Principal" : "College Assistant";
+
+		const body = document.createElement("div");
+		body.className = "chat-text";
+		body.textContent = text;
+
+		wrapper.append(roleLabel, body);
+		messagesEl.appendChild(wrapper);
+		messagesEl.scrollTop = messagesEl.scrollHeight;
+		return wrapper;
+	}
+
+	async function loadStatus() {
+		try {
+			const res = await fetch("/api/chat/status");
+			const status = await res.json();
+			modelSelect.replaceChildren();
+
+			if (status.available && status.availableModels && status.availableModels.length > 0) {
+				statusBadge.textContent = "Local LLM Online";
+				statusBadge.className = "llm-badge llm-online";
+				status.availableModels.forEach((name) => {
+					const opt = document.createElement("option");
+					opt.value = name;
+					opt.textContent = name;
+					if (name === status.configuredModel) {
+						opt.selected = true;
+					}
+					modelSelect.appendChild(opt);
+				});
+				if (!Array.from(modelSelect.options).some((o) => o.value === status.configuredModel)) {
+					const opt = document.createElement("option");
+					opt.value = status.configuredModel;
+					opt.textContent = status.configuredModel;
+					opt.selected = true;
+					modelSelect.prepend(opt);
+				}
+			} else if (status.available) {
+				statusBadge.textContent = "Local LLM Online";
+				statusBadge.className = "llm-badge llm-online";
+				const opt = document.createElement("option");
+				opt.value = status.configuredModel;
+				opt.textContent = status.configuredModel;
+				modelSelect.appendChild(opt);
+			} else {
+				statusBadge.textContent = "Local LLM Offline";
+				statusBadge.className = "llm-badge llm-offline";
+				const opt = document.createElement("option");
+				opt.value = status.configuredModel;
+				opt.textContent = status.configuredModel + " (offline)";
+				modelSelect.appendChild(opt);
+			}
+		} catch (err) {
+			statusBadge.textContent = "Local LLM Offline";
+			statusBadge.className = "llm-badge llm-offline";
+		}
+	}
+
+	async function sendQuestion(question) {
+		const trimmed = question.trim();
+		if (!trimmed) return;
+
+		appendBubble("user", trimmed);
+		input.value = "";
+		input.disabled = true;
+		sendBtn.disabled = true;
+		const thinkingBubble = appendBubble("assistant", "Thinking with local LLM...", true);
+
+		try {
+			const res = await fetch("/api/chat", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					message: trimmed,
+					model: modelSelect.value,
+					history: history
+				})
+			});
+			const data = await res.json();
+			thinkingBubble.remove();
+
+			const replyText = data.reply || data.message || "No response received.";
+			appendBubble("assistant", replyText);
+			if (res.ok && data.llmConnected) {
+				history.push({ role: "user", content: trimmed });
+				history.push({ role: "assistant", content: replyText });
+			}
+		} catch (err) {
+			thinkingBubble.remove();
+			appendBubble("assistant", "Error contacting chat service: " + err.message);
+		} finally {
+			input.disabled = false;
+			sendBtn.disabled = false;
+			input.focus();
+		}
+	}
+
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		sendQuestion(input.value);
+	});
+
+	document.querySelectorAll(".prompt-chip").forEach((chip) => {
+		chip.addEventListener("click", () => sendQuestion(chip.textContent));
+	});
+
+	clearBtn.addEventListener("click", () => {
+		history.length = 0;
+		messagesEl.replaceChildren();
+		appendBubble("assistant", "Chat cleared. Ask me anything about students, staff, or departments.");
+	});
+
+	loadStatus();
+})();
+</script>
+</body>
+</html>
